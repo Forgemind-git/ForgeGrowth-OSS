@@ -17,6 +17,14 @@ re-run and leaves `.env` and your database alone. Pin to a specific release with
 
 ## [Unreleased]
 
+### Security
+
+- **Agent tool secrets were readable by non-admins (CWE-862).** Opening an agent (`GET /api/agents/:id` and
+  `GET /api/social/agents/:id`)
+  returned its tools' full configuration, including HTTP auth headers, to any signed-in user.
+  Non-admins now get header values hidden and the URL cut to its host. Admins are unaffected.
+  If non-admin users have had access to your install, rotate any credentials stored in HTTP tools.
+
 ### Documentation
 
 - **Install with Claude Code.** The README's Quick start has a copy-paste prompt for Claude Code on

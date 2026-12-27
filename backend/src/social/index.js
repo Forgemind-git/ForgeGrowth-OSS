@@ -10,6 +10,7 @@ const fs           = require('fs');
 
 const pool = require('./db');
 const { router: authRouter, authMiddleware, adminOnly, ensureTables } = require('./auth');
+const { agentForUser } = require('../services/agentToolRedaction');
 const mockService = require('./mockService');
 const instagram = require('./instagram');
 const syncService = require('./syncService');
@@ -2308,7 +2309,8 @@ app.get('/api/social/agents/:id', async (req, res) => {
   try {
     const agent = await agentService.getAgent(req.params.id);
     if (!agent) return res.status(404).json({ error: 'Not found' });
-    res.json(agent);
+    // Tool configs hold secrets (HTTP auth headers): non-admins get them redacted.
+    res.json(agentForUser(req.user, agent));
   } catch (err) { sendAgentErr(res, err, 'Failed to fetch agent'); }
 });
 
