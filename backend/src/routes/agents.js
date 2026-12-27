@@ -11,6 +11,7 @@
 const { Router } = require('express');
 const pool = require('../db');
 const { adminOnly } = require('../middleware/access');
+const { agentForUser } = require('../services/agentToolRedaction');
 const agentService = require('../services/agentService');
 
 const router = Router();
@@ -38,7 +39,8 @@ router.get('/agents/:id', async (req, res) => {
   try {
     const agent = await agentService.getAgent(req.params.id);
     if (!agent) return res.status(404).json({ error: 'Not found' });
-    res.json(agent);
+    // Tool configs hold secrets (HTTP auth headers): non-admins get them redacted.
+    res.json(agentForUser(req.user, agent));
   } catch (err) {
     sendErr(res, err, 'Failed to fetch agent');
   }
